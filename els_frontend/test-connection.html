@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backend Connection Test</title>
+</head>
+<body>
+    <h1>SIEM NLP Backend Connection Test</h1>
+    <button onclick="testHealth()">Test Health Endpoint</button>
+    <button onclick="testChat()">Test Chat Endpoint</button>
+    <div id="results"></div>
+
+    <script>
+        const API_URL = 'https://halficecream-nlp-els.hf.space';
+        
+        async function testHealth() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<p>Testing health endpoint...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.text();
+                results.innerHTML = `<p>✅ Health check successful: ${data}</p>`;
+            } catch (error) {
+                results.innerHTML = `<p>❌ Health check failed: ${error.message}</p>`;
+            }
+        }
+        
+        async function testChat() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<p>Testing chat endpoint...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nl_query: 'show failed logins' })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `<p>✅ Chat endpoint successful</p><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    const error = await response.text();
+                    results.innerHTML = `<p>⚠️ Chat endpoint responded with status ${response.status}: ${error}</p>`;
+                }
+            } catch (error) {
+                results.innerHTML = `<p>❌ Chat endpoint failed: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
